@@ -1,0 +1,9 @@
+[project]
+name = "openfermion-fqe-qpu"
+version = "0.1.0"
+description = "The Fermionic Quantum Emulator (FQE) is a fermionic simulation research tool specializing in quantum circuits. \u2014 adapter for qpu.uuidna.com"
+requires-python = ">=3.9"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
