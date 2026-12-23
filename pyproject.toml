@@ -1,9 +1,10 @@
 [project]
 name = "openfermion-fqe-qpu"
 version = "1.1.1"
-description = "The Fermionic Quantum Emulator (FQE) is a fermionic simulation research tool specializing in quantum circuits. \u2014 adapter for qpu.uuidna.com"
+description = "The Fermionic Quantum Emulator (FQE) is a fermionic simulation research tool specializing in quantum circuits. \u2014 local adapter over upstream OpenFermion-FQE"
 license = { text = "CC-BY-NC-ND-4.0" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
+dependencies = ["fqe>=0.3", "openfermion", "openfermionpyscf", "pyscf"]
 
 [build-system]
 requires = ["setuptools"]
