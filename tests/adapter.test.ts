@@ -1,23 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertProofReceipt, callQpuTool, callQpuToolExpectError, getQuantumlibEntry, listQpuTools, REPOSITORY, runModelProbe } from "../src/index.ts";
+import { hydrogenAnsatz, quantumlibMetadata, REPOSITORY, trotterEvolution } from "../src/index.ts";
 
-test(`${REPOSITORY} TypeScript adapter connects cleanly and tests all mapped tools`, async () => {
-  const { tools } = await listQpuTools();
-  for (const reqTool of ["chemistry-simulation", "algorithm"]) assert.ok(tools.some((t) => t.name === reqTool));
-  const meta = await getQuantumlibEntry();
-  assert.equal(meta.structuredContent.repositories[0].sealed, true);
-  assertProofReceipt(meta);
-
-  const probe = await runModelProbe();
-  assertProofReceipt(probe);
-  assert.equal(probe.structuredContent.converges, true);
-
-  const vqe = await callQpuTool("algorithm", { name: "vqe", steps: 20 });
-  assertProofReceipt(vqe);
-  const chem = await callQpuTool("chemistry-simulation", { bond_length: 0.7414 });
-  assertProofReceipt(chem);
-  assert.equal((chem.structuredContent.molecule as { bondLength: number }).bondLength, 0.7414);
-
-  await callQpuToolExpectError("chemistry-simulation", { bond_length: -1 });
+test(`${REPOSITORY} TypeScript adapter computes locally through upstream FQE`, () => {
+  assert.equal(quantumlibMetadata().package, "fqe");
+  const trot = trotterEvolution(1);
+  assert.equal(trot.converges, true);
+  assert.ok(trot.bestFidelity > 0.99);
+  const chem = hydrogenAnsatz(0.7414, 0);
+  assert.equal(chem.molecule.bondLength, 0.7414);
+  assert.ok(Math.abs(chem.molecule.hartreeFock - -1.1167) < 1e-3);
+  assert.ok(Math.abs(chem.molecule.fci - -1.1373) < 1e-3);
+  assert.throws(() => hydrogenAnsatz(-1), /positive/);
 });
